@@ -6,7 +6,7 @@ It is built with [FastAPI](https://fastapi.tiangolo.com/) and served by [Uvicorn
 
 ## Requirements
 
-- Python 3.12 or later
+- Python 3.11 or later
 
 ## Installation
 
