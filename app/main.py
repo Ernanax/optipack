@@ -1,0 +1,29 @@
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+from app.solver import solve
+
+app = FastAPI(title="OptiPack")
+
+
+class Item(BaseModel):
+    name: str
+    weight: int = Field(gt=0)
+    value: int = Field(ge=0)
+
+
+class Problem(BaseModel):
+    capacity: int = Field(ge=0, le=10_000)
+    items: list[Item] = Field(max_length=200)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/solve")
+def solve_problem(problem: Problem):
+    items = [(i.name, i.weight, i.value) for i in problem.items]
+    value, selected = solve(problem.capacity, items)
+    return {"value": value, "selected": selected}
