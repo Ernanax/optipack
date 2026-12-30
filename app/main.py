@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
+from app import cache
 from app.solver import solve
 
 app = FastAPI(title="OptiPack")
@@ -24,6 +25,13 @@ def health():
 
 @app.post("/solve")
 def solve_problem(problem: Problem):
+    key = cache.make_key(problem.model_dump_json())
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+
     items = [(i.name, i.weight, i.value) for i in problem.items]
     value, selected = solve(problem.capacity, items)
-    return {"value": value, "selected": selected}
+    result = {"value": value, "selected": selected}
+    cache.put(key, result)
+    return result
